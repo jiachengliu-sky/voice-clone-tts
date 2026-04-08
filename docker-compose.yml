@@ -1,0 +1,41 @@
+services:
+  qwen3-tts:
+    build: .
+    container_name: qwen3-tts-prod
+    env_file: .env
+    volumes:
+      # Map model cache directory safely within the workspace
+      - ./models/.cache/huggingface:/app/models/.cache/huggingface
+      - ./models/.cache/modelscope:/app/models/.cache/modelscope
+      # Map data for easy access on host
+      - ./sample_data:/app/sample_data
+      # Map offline offline models folder
+      - ./models:/app/models
+      # (Optional) Map backend code to skip rebuilds for uncompiled python:
+      - ./backend:/app/backend
+    # Expose the single unified port.
+    ports:
+      - "8000:8000"
+    # Expose Windows WSL2 GPU to Docker
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+    stdin_open: true
+    tty: true
+
+  # Cloudflared secure tunnel for exposing the application securely online.
+  # Start this explicitly by running: docker compose --profile tunnel up
+  # Or: docker-compose --profile tunnel up
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: qwen3-tts-tunnel
+    profiles:
+      - tunnel
+    command: tunnel --url http://qwen3-tts:8000
+    restart: unless-stopped
+    depends_on:
+      - qwen3-tts

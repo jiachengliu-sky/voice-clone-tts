@@ -1,0 +1,28 @@
+[project]
+name = "voice-clone-tts"
+version = "0.1.0"
+description = "A GPU-accelerated local web application for entirely private Voice Cloning and AI-assisted Prompt Retouching."
+readme = "README.md"
+requires-python = ">=3.9"
+
+dependencies = [
+    # Base libraries for AI and Audio
+    "transformers>=4.40.0",
+    "accelerate",
+    "torchaudio",
+    "soundfile",
+    "librosa",
+    "gradio",
+
+    # Web Framework and API dependencies
+    "fastapi[standard]",
+    "uvicorn",
+    "python-multipart",
+
+    # AI Model Inference & TTS
+    "modelscope",
+    "funasr",
+    "onnxruntime",
+    "pydub",
+    "openai"
+]
